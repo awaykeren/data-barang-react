@@ -13,9 +13,9 @@ Dibuat dengan React 19, Vite, React Router, Axios, dan Bootstrap 5.
 ## Kebutuhan
 
 - Node.js 20 atau lebih baru
-- Backend REST API yang berjalan di `http://localhost:8000/api`
+- Backend [data-barang-api](https://github.com/awaykeren/data-barang-api) (Laravel + JWT) yang berjalan di `http://localhost:8000/api`
 
-Alamat backend diatur di [src/services/api.js](src/services/api.js).
+Alamat backend diatur di [src/services/api.js](src/services/api.js). Cara memasang backend dan akun login contohnya ada di README repo tersebut.
 
 ### Endpoint yang dipakai
 
