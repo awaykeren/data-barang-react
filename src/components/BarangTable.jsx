@@ -102,7 +102,7 @@ function BarangTable({
 
                                                 <button
                                                     className="btn btn-danger btn-sm"
-                                                    onClick={() => onDelete(item.id)}
+                                                    onClick={() => onDelete(item)}
                                                 >
                                                     Hapus
                                                 </button>

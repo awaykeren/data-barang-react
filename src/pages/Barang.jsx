@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from 'react';
 
 import {
@@ -10,19 +9,25 @@ import {
 
 import BarangTable from '../components/BarangTable';
 import BarangForm from '../components/BarangForm';
+import { useToast } from '../contexts/ToastContext';
+import { getErrorMessage } from '../utils/errorMessage';
+
+const FORM_KOSONG = {
+    kode: '',
+    nama: '',
+    harga: '',
+    stok: ''
+};
 
 function Barang() {
+
+    const toast = useToast();
 
     // State data barang
     const [data, setData] = useState([]);
 
     // State form
-    const [form, setForm] = useState({
-        kode: '',
-        nama: '',
-        harga: '',
-        stok: ''
-    });
+    const [form, setForm] = useState(FORM_KOSONG);
 
     // State edit
     const [editId, setEditId] = useState(null);
@@ -31,9 +36,9 @@ function Barang() {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
 
-    // State pesan
-    const [error, setError] = useState('');
-    const [message, setMessage] = useState('');
+    // Error validasi per kolom dari API (status 422)
+    // contoh: { kode: ['Kode barang sudah dipakai.'] }
+    const [errors, setErrors] = useState({});
 
     // State pencarian
     // search: isi kotak pencarian (berubah tiap ketikan)
@@ -54,11 +59,10 @@ function Barang() {
     });
 
     // Mengambil data dari API
-    // useCallback: fungsi dibuat ulang hanya saat parameter pencarian berubah
+    // useCallback: fungsi dibuat ulang hanya saat parameter berubah
     const loadBarang = useCallback(async () => {
 
         setLoading(true);
-        setError('');
 
         try {
             const response = await getBarang({
@@ -82,9 +86,8 @@ function Barang() {
 
         } catch (err) {
 
-            setError(
-                err.response?.data?.message ||
-                'Gagal mengambil data barang. Periksa koneksi API.'
+            toast.error(
+                getErrorMessage(err, 'Gagal mengambil data barang')
             );
 
         } finally {
@@ -92,7 +95,7 @@ function Barang() {
             setLoading(false);
 
         }
-    }, [keyword, page, sort]);
+    }, [keyword, page, sort, toast]);
 
     // Debounce: tunggu 400 ms setelah berhenti mengetik,
     // baru kata kunci dikirim. Supaya API tidak dipanggil tiap huruf.
@@ -106,21 +109,10 @@ function Barang() {
         return () => clearTimeout(timer);
     }, [search]);
 
-    // Dipanggil saat halaman dibuka dan saat kata kunci berubah
+    // Dipanggil saat halaman dibuka dan saat parameter berubah
     useEffect(() => {
         loadBarang();
     }, [loadBarang]);
-
-    // Mengubah nilai input
-    const handleChange = (e) => {
-
-        const { name, value } = e.target;
-
-        setForm({
-            ...form,
-            [name]: value
-        });
-    };
 
     // Klik judul kolom:
     // kolom yang sama -> balik arah urutan, kolom lain -> mulai dari asc
@@ -136,17 +128,27 @@ function Barang() {
         setPage(1);
     };
 
-    // Reset form
-    const resetForm = () => {
+    // Mengubah nilai input
+    const handleChange = (e) => {
+
+        const { name, value } = e.target;
 
         setForm({
-            kode: '',
-            nama: '',
-            harga: '',
-            stok: ''
+            ...form,
+            [name]: value
         });
 
+        // Hapus pesan error kolom ini begitu diubah
+        if (errors[name]) {
+            setErrors({ ...errors, [name]: undefined });
+        }
+    };
+
+    // Reset form
+    const resetForm = () => {
+        setForm(FORM_KOSONG);
         setEditId(null);
+        setErrors({});
     };
 
     // Menambah atau mengubah barang
@@ -155,8 +157,7 @@ function Barang() {
         e.preventDefault();
 
         setSaving(true);
-        setError('');
-        setMessage('');
+        setErrors({});
 
         const payload = {
             ...form,
@@ -166,19 +167,11 @@ function Barang() {
 
         try {
 
-            if (editId) {
+            const response = editId
+                ? await updateBarang(editId, payload)
+                : await tambahBarang(payload);
 
-                await updateBarang(editId, payload);
-
-                setMessage('Barang berhasil diperbarui');
-
-            } else {
-
-                await tambahBarang(payload);
-
-                setMessage('Barang berhasil ditambahkan');
-
-            }
+            toast.success(response.data.message);
 
             resetForm();
 
@@ -187,20 +180,12 @@ function Barang() {
         } catch (err) {
 
             if (err.response?.status === 422) {
-
-                const errors = err.response.data.errors;
-
-                setError(
-                    Object.values(errors).flat().join(', ')
-                );
-
+                setErrors(err.response.data.errors);
+                toast.error('Periksa kembali isian form');
             } else {
-
-                setError(
-                    err.response?.data?.message ||
-                    'Terjadi kesalahan saat menyimpan data'
+                toast.error(
+                    getErrorMessage(err, 'Gagal menyimpan barang')
                 );
-
             }
 
         } finally {
@@ -214,6 +199,7 @@ function Barang() {
     const handleEdit = (item) => {
 
         setEditId(item.id);
+        setErrors({});
 
         setForm({
             kode: item.kode,
@@ -222,9 +208,6 @@ function Barang() {
             stok: item.stok
         });
 
-        setMessage('');
-        setError('');
-
         window.scrollTo({
             top: 0,
             behavior: 'smooth'
@@ -232,30 +215,30 @@ function Barang() {
     };
 
     // Menghapus barang
-    const handleDelete = async (id) => {
+    const handleDelete = async (item) => {
 
         const konfirmasi = window.confirm(
-            'Yakin ingin menghapus barang ini?'
+            `Yakin ingin menghapus "${item.nama}"?`
         );
 
         if (!konfirmasi) return;
 
-        setError('');
-        setMessage('');
-
         try {
 
-            await hapusBarang(id);
+            const response = await hapusBarang(item.id);
 
-            setMessage('Barang berhasil dihapus');
+            toast.success(response.data.message);
+
+            if (editId === item.id) {
+                resetForm();
+            }
 
             await loadBarang();
 
         } catch (err) {
 
-            setError(
-                err.response?.data?.message ||
-                'Gagal menghapus barang'
+            toast.error(
+                getErrorMessage(err, 'Gagal menghapus barang')
             );
 
         }
@@ -268,23 +251,10 @@ function Barang() {
                 Manajemen Data Barang
             </h2>
 
-            {/* Pesan berhasil */}
-            {message && (
-                <div className="alert alert-success">
-                    {message}
-                </div>
-            )}
-
-            {/* Pesan error */}
-            {error && (
-                <div className="alert alert-danger">
-                    {error}
-                </div>
-            )}
-
             {/* Form barang */}
             <BarangForm
                 form={form}
+                errors={errors}
                 onChange={handleChange}
                 onSubmit={handleSubmit}
                 isEdit={editId !== null}

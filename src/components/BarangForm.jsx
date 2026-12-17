@@ -1,12 +1,44 @@
+// Satu kolom input beserta pesan error validasinya
+function Field({ label, name, type = 'text', form, errors, onChange, className, ...rest }) {
+
+    const error = errors[name]?.[0];
+
+    return (
+        <div className={`${className} mb-3`}>
+            <label className="form-label" htmlFor={name}>
+                {label}
+            </label>
+
+            <input
+                id={name}
+                type={type}
+                name={name}
+                className={`form-control ${error ? 'is-invalid' : ''}`}
+                value={form[name]}
+                onChange={onChange}
+                {...rest}
+            />
+
+            {error && (
+                <div className="invalid-feedback">
+                    {error}
+                </div>
+            )}
+        </div>
+    );
+}
 
 function BarangForm({
     form,
+    errors,
     onChange,
     onSubmit,
     isEdit,
     saving,
     onCancel
 }) {
+
+    const fieldProps = { form, errors, onChange };
 
     return (
         <div className="card shadow-sm mb-4">
@@ -17,70 +49,40 @@ function BarangForm({
             </div>
 
             <div className="card-body">
-                <form onSubmit={onSubmit}>
+                <form onSubmit={onSubmit} noValidate>
                     <div className="row">
 
-                        <div className="col-md-3 mb-3">
-                            <label className="form-label">
-                                Kode Barang
-                            </label>
+                        <Field
+                            {...fieldProps}
+                            className="col-md-3"
+                            label="Kode Barang"
+                            name="kode"
+                        />
 
-                            <input
-                                type="text"
-                                name="kode"
-                                className="form-control"
-                                value={form.kode}
-                                onChange={onChange}
-                                required
-                            />
-                        </div>
+                        <Field
+                            {...fieldProps}
+                            className="col-md-4"
+                            label="Nama Barang"
+                            name="nama"
+                        />
 
-                        <div className="col-md-4 mb-3">
-                            <label className="form-label">
-                                Nama Barang
-                            </label>
+                        <Field
+                            {...fieldProps}
+                            className="col-md-3"
+                            label="Harga"
+                            name="harga"
+                            type="number"
+                            min="0"
+                        />
 
-                            <input
-                                type="text"
-                                name="nama"
-                                className="form-control"
-                                value={form.nama}
-                                onChange={onChange}
-                                required
-                            />
-                        </div>
-
-                        <div className="col-md-3 mb-3">
-                            <label className="form-label">
-                                Harga
-                            </label>
-
-                            <input
-                                type="number"
-                                name="harga"
-                                className="form-control"
-                                value={form.harga}
-                                onChange={onChange}
-                                min="0"
-                                required
-                            />
-                        </div>
-
-                        <div className="col-md-2 mb-3">
-                            <label className="form-label">
-                                Stok
-                            </label>
-
-                            <input
-                                type="number"
-                                name="stok"
-                                className="form-control"
-                                value={form.stok}
-                                onChange={onChange}
-                                min="0"
-                                required
-                            />
-                        </div>
+                        <Field
+                            {...fieldProps}
+                            className="col-md-2"
+                            label="Stok"
+                            name="stok"
+                            type="number"
+                            min="0"
+                        />
 
                     </div>
 
