@@ -83,7 +83,7 @@ function BarangTable({
                                     <th>Foto</th>
                                     <SortHeader sort={sort} onSort={onSort} column="kode" label="Kode" />
                                     <SortHeader sort={sort} onSort={onSort} column="nama" label="Nama Barang" />
-                                    <th>Kategori</th>
+                                    <SortHeader sort={sort} onSort={onSort} column="kategori" label="Kategori" />
                                     <SortHeader sort={sort} onSort={onSort} column="harga" label="Harga" />
                                     <SortHeader sort={sort} onSort={onSort} column="stok" label="Stok" />
                                     {canEdit && <th>Aksi</th>}
