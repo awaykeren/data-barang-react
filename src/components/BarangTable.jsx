@@ -1,5 +1,6 @@
 
 import Pagination from './Pagination';
+import { formatRupiah } from '../utils/format';
 
 // Judul kolom yang bisa diklik untuk mengurutkan
 function SortHeader({ column, label, sort, onSort }) {
@@ -34,14 +35,6 @@ function BarangTable({
     onEdit,
     onDelete
 }) {
-
-    const formatRupiah = (harga) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            maximumFractionDigits: 0
-        }).format(Number(harga));
-    };
 
     return (
         <div className="card shadow-sm">

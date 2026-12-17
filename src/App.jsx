@@ -12,6 +12,7 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Barang from './pages/Barang';
 import Kategori from './pages/Kategori';
+import Transaksi from './pages/Transaksi';
 
 function App() {
     return (
@@ -26,6 +27,7 @@ function App() {
                             <Route element={<Layout />}>
                                 <Route path="/" element={<Barang />} />
                                 <Route path="/kategori" element={<Kategori />} />
+                                <Route path="/transaksi" element={<Transaksi />} />
                             </Route>
                         </Route>
 

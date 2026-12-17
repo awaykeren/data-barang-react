@@ -5,7 +5,8 @@ import { useAuth } from '../contexts/AuthContext';
 // pada menu halaman yang sedang dibuka.
 const MENU = [
     { to: '/', label: 'Barang', end: true },
-    { to: '/kategori', label: 'Kategori' }
+    { to: '/kategori', label: 'Kategori' },
+    { to: '/transaksi', label: 'Transaksi' }
 ];
 
 // Kerangka halaman setelah login: navbar di atas, isi halaman di <Outlet />

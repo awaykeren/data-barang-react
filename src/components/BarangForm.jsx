@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 
 // Satu kolom input beserta pesan error validasinya
-function Field({ label, name, type = 'text', form, errors, onChange, className, ...rest }) {
+function Field({ label, name, type = 'text', form, errors, onChange, className, help, ...rest }) {
 
     const error = errors[name]?.[0];
 
@@ -24,6 +24,12 @@ function Field({ label, name, type = 'text', form, errors, onChange, className, 
             {error && (
                 <div className="invalid-feedback">
                     {error}
+                </div>
+            )}
+
+            {help && (
+                <div className="form-text">
+                    {help}
                 </div>
             )}
         </div>
@@ -123,10 +129,13 @@ function BarangForm({
                         <Field
                             {...fieldProps}
                             className="col-md-2"
-                            label="Stok"
+                            label={isEdit ? 'Stok' : 'Stok Awal'}
                             name="stok"
                             type="number"
                             min="0"
+                            // Setelah barang dibuat, stok hanya berubah lewat menu Transaksi
+                            disabled={isEdit}
+                            help={isEdit ? 'Ubah lewat menu Transaksi' : null}
                         />
 
                     </div>
