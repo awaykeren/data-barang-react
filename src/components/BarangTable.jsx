@@ -86,6 +86,7 @@ function BarangTable({
                             <thead className="table-primary">
                                 <tr>
                                     <th>No</th>
+                                    <th>Foto</th>
                                     <SortHeader sort={sort} onSort={onSort} column="kode" label="Kode" />
                                     <SortHeader sort={sort} onSort={onSort} column="nama" label="Nama Barang" />
                                     <th>Kategori</th>
@@ -98,7 +99,7 @@ function BarangTable({
                             <tbody>
                                 {data.length === 0 ? (
                                     <tr>
-                                        <td colSpan="7" className="text-center">
+                                        <td colSpan="8" className="text-center">
                                             {search || kategoriFilter
                                                 ? 'Barang tidak ditemukan'
                                                 : 'Belum ada data barang'}
@@ -108,6 +109,18 @@ function BarangTable({
                                     data.map((item, index) => (
                                         <tr key={item.id}>
                                             <td>{(meta?.from ?? 1) + index}</td>
+                                            <td>
+                                                {item.foto_url ? (
+                                                    <img
+                                                        src={item.foto_url}
+                                                        alt={item.nama}
+                                                        className="rounded"
+                                                        style={{ width: '48px', height: '48px', objectFit: 'cover' }}
+                                                    />
+                                                ) : (
+                                                    <span className="text-muted small">-</span>
+                                                )}
+                                            </td>
                                             <td>{item.kode}</td>
                                             <td>{item.nama}</td>
                                             <td>

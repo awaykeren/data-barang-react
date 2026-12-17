@@ -18,7 +18,10 @@ const FORM_KOSONG = {
     kode: '',
     nama: '',
     harga: '',
-    stok: ''
+    stok: '',
+    foto: null,        // File baru yang dipilih
+    foto_url: null,    // Foto yang sudah tersimpan (saat edit)
+    hapus_foto: false
 };
 
 function Barang() {
@@ -37,6 +40,9 @@ function Barang() {
     // State loading dan saving
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
+
+    // Penanda input file, dinaikkan setiap form direset
+    const [fileKey, setFileKey] = useState(0);
 
     // Error validasi per kolom dari API (status 422)
     // contoh: { kode: ['Kode barang sudah dipakai.'] }
@@ -150,13 +156,18 @@ function Barang() {
     };
 
     // Mengubah nilai input
+    // Input file diambil dari files[0], checkbox dari checked
     const handleChange = (e) => {
 
-        const { name, value } = e.target;
+        const { name, type, value, checked, files } = e.target;
+
+        let nilai = value;
+        if (type === 'file') nilai = files[0] ?? null;
+        if (type === 'checkbox') nilai = checked;
 
         setForm({
             ...form,
-            [name]: value
+            [name]: nilai
         });
 
         // Hapus pesan error kolom ini begitu diubah
@@ -170,6 +181,7 @@ function Barang() {
         setForm(FORM_KOSONG);
         setEditId(null);
         setErrors({});
+        setFileKey((k) => k + 1);
     };
 
     // Menambah atau mengubah barang
@@ -180,12 +192,16 @@ function Barang() {
         setSaving(true);
         setErrors({});
 
+        // Dikirim sebagai FormData, jadi semua nilai berupa teks.
+        // kategori_id '' diubah Laravel menjadi null (tanpa kategori).
         const payload = {
-            ...form,
-            // '' (tanpa kategori) dikirim sebagai null
-            kategori_id: form.kategori_id ? Number(form.kategori_id) : null,
-            harga: Number(form.harga),
-            stok: Number(form.stok)
+            kategori_id: form.kategori_id,
+            kode: form.kode,
+            nama: form.nama,
+            harga: form.harga,
+            stok: form.stok,
+            foto: form.foto,
+            hapus_foto: form.hapus_foto ? 1 : null
         };
 
         try {
@@ -223,13 +239,17 @@ function Barang() {
 
         setEditId(item.id);
         setErrors({});
+        setFileKey((k) => k + 1);
 
         setForm({
             kategori_id: item.kategori_id ?? '',
             kode: item.kode,
             nama: item.nama,
             harga: item.harga,
-            stok: item.stok
+            stok: item.stok,
+            foto: null,
+            foto_url: item.foto_url,
+            hapus_foto: false
         });
 
         window.scrollTo({
@@ -280,6 +300,7 @@ function Barang() {
                 form={form}
                 errors={errors}
                 kategori={kategori}
+                fileKey={fileKey}
                 onChange={handleChange}
                 onSubmit={handleSubmit}
                 isEdit={editId !== null}

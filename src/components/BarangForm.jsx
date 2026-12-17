@@ -1,3 +1,5 @@
+import { useEffect, useMemo } from 'react';
+
 // Satu kolom input beserta pesan error validasinya
 function Field({ label, name, type = 'text', form, errors, onChange, className, ...rest }) {
 
@@ -32,6 +34,7 @@ function BarangForm({
     form,
     errors,
     kategori,
+    fileKey,
     onChange,
     onSubmit,
     isEdit,
@@ -40,6 +43,22 @@ function BarangForm({
 }) {
 
     const fieldProps = { form, errors, onChange };
+
+    // Pratinjau foto yang baru dipilih (belum di-upload)
+    const preview = useMemo(
+        () => (form.foto ? URL.createObjectURL(form.foto) : null),
+        [form.foto]
+    );
+
+    // Bebaskan memori URL pratinjau saat foto diganti
+    useEffect(() => {
+        return () => {
+            if (preview) URL.revokeObjectURL(preview);
+        };
+    }, [preview]);
+
+    const fotoTampil = preview
+        || (!form.hapus_foto ? form.foto_url : null);
 
     return (
         <div className="card shadow-sm mb-4">
@@ -110,6 +129,58 @@ function BarangForm({
                             min="0"
                         />
 
+                    </div>
+
+                    <div className="row align-items-start">
+                        <div className="col-md-5 mb-3">
+                            <label className="form-label" htmlFor="foto">
+                                Foto Barang
+                                <small className="text-muted"> (jpg, png, webp, maks. 2 MB)</small>
+                            </label>
+                            <input
+                                // Input file tidak bisa dikosongkan lewat value.
+                                // key berubah saat form direset -> input dibuat ulang dan kosong.
+                                key={fileKey}
+                                id="foto"
+                                type="file"
+                                name="foto"
+                                accept="image/jpeg,image/png,image/webp"
+                                className={`form-control ${errors.foto ? 'is-invalid' : ''}`}
+                                onChange={onChange}
+                            />
+                            {errors.foto && (
+                                <div className="invalid-feedback">
+                                    {errors.foto[0]}
+                                </div>
+                            )}
+
+                            {isEdit && form.foto_url && !form.foto && (
+                                <div className="form-check mt-2">
+                                    <input
+                                        id="hapus_foto"
+                                        type="checkbox"
+                                        name="hapus_foto"
+                                        className="form-check-input"
+                                        checked={form.hapus_foto}
+                                        onChange={onChange}
+                                    />
+                                    <label className="form-check-label" htmlFor="hapus_foto">
+                                        Hapus foto yang sekarang
+                                    </label>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="col-md-3 mb-3">
+                            {fotoTampil && (
+                                <img
+                                    src={fotoTampil}
+                                    alt="Pratinjau foto barang"
+                                    className="img-thumbnail"
+                                    style={{ maxHeight: '120px' }}
+                                />
+                            )}
+                        </div>
                     </div>
 
                     <button
