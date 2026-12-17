@@ -1,8 +1,9 @@
 import api from './api';
 
-// Mengambil semua data barang
-export const getBarang = () => {
-    return api.get('/barang');
+// Mengambil data barang
+// params: { search }
+export const getBarang = (params = {}) => {
+    return api.get('/barang', { params });
 };
 
 // Mengambil detail barang

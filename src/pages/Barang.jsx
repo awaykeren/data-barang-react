@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 import {
     getBarang,
@@ -35,14 +35,21 @@ function Barang() {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
 
+    // State pencarian
+    // search: isi kotak pencarian (berubah tiap ketikan)
+    // keyword: kata kunci yang benar-benar dikirim ke API
+    const [search, setSearch] = useState('');
+    const [keyword, setKeyword] = useState('');
+
     // Mengambil data dari API
-    const loadBarang = async () => {
+    // useCallback: fungsi dibuat ulang hanya saat parameter pencarian berubah
+    const loadBarang = useCallback(async () => {
 
         setLoading(true);
         setError('');
 
         try {
-            const response = await getBarang();
+            const response = await getBarang({ search: keyword });
 
             setData(response.data.data);
 
@@ -58,12 +65,22 @@ function Barang() {
             setLoading(false);
 
         }
-    };
+    }, [keyword]);
 
-    // Dipanggil saat halaman pertama dibuka
+    // Debounce: tunggu 400 ms setelah berhenti mengetik,
+    // baru kata kunci dikirim. Supaya API tidak dipanggil tiap huruf.
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setKeyword(search.trim());
+        }, 400);
+
+        return () => clearTimeout(timer);
+    }, [search]);
+
+    // Dipanggil saat halaman dibuka dan saat kata kunci berubah
     useEffect(() => {
         loadBarang();
-    }, []);
+    }, [loadBarang]);
 
     // Mengubah nilai input
     const handleChange = (e) => {
@@ -236,6 +253,8 @@ function Barang() {
             <BarangTable
                 data={data}
                 loading={loading}
+                search={search}
+                onSearch={setSearch}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
             />

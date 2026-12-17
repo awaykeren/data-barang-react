@@ -1,5 +1,5 @@
 
-function BarangTable({ data, loading, onEdit, onDelete }) {
+function BarangTable({ data, loading, search, onSearch, onEdit, onDelete }) {
 
     const formatRupiah = (harga) => {
         return new Intl.NumberFormat('id-ID', {
@@ -11,8 +11,18 @@ function BarangTable({ data, loading, onEdit, onDelete }) {
 
     return (
         <div className="card shadow-sm">
-            <div className="card-header bg-white">
+            <div className="card-header bg-white d-flex flex-wrap gap-2
+                justify-content-between align-items-center">
                 <h5 className="mb-0">Daftar Barang</h5>
+
+                <input
+                    type="search"
+                    className="form-control"
+                    style={{ maxWidth: '280px' }}
+                    placeholder="Cari kode atau nama barang..."
+                    value={search}
+                    onChange={(e) => onSearch(e.target.value)}
+                />
             </div>
 
             <div className="card-body">
@@ -39,7 +49,9 @@ function BarangTable({ data, loading, onEdit, onDelete }) {
                                 {data.length === 0 ? (
                                     <tr>
                                         <td colSpan="6" className="text-center">
-                                            Belum ada data barang
+                                            {search
+                                                ? 'Barang tidak ditemukan'
+                                                : 'Belum ada data barang'}
                                         </td>
                                     </tr>
                                 ) : (
