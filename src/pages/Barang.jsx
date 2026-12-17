@@ -11,6 +11,7 @@ import { getKategori } from '../services/kategoriService';
 import BarangTable from '../components/BarangTable';
 import BarangForm from '../components/BarangForm';
 import { useToast } from '../contexts/ToastContext';
+import { useAuth } from '../contexts/AuthContext';
 import { getErrorMessage } from '../utils/errorMessage';
 
 const FORM_KOSONG = {
@@ -27,6 +28,7 @@ const FORM_KOSONG = {
 function Barang() {
 
     const toast = useToast();
+    const { isAdmin } = useAuth();
 
     // State data barang
     const [data, setData] = useState([]);
@@ -295,18 +297,20 @@ function Barang() {
                 Manajemen Data Barang
             </h2>
 
-            {/* Form barang */}
-            <BarangForm
-                form={form}
-                errors={errors}
-                kategori={kategori}
-                fileKey={fileKey}
-                onChange={handleChange}
-                onSubmit={handleSubmit}
-                isEdit={editId !== null}
-                saving={saving}
-                onCancel={resetForm}
-            />
+            {/* Form barang, hanya untuk admin */}
+            {isAdmin && (
+                <BarangForm
+                    form={form}
+                    errors={errors}
+                    kategori={kategori}
+                    fileKey={fileKey}
+                    onChange={handleChange}
+                    onSubmit={handleSubmit}
+                    isEdit={editId !== null}
+                    saving={saving}
+                    onCancel={resetForm}
+                />
+            )}
 
             {/* Tabel barang */}
             <BarangTable
@@ -321,6 +325,7 @@ function Barang() {
                 onPageChange={setPage}
                 sort={sort}
                 onSort={handleSort}
+                canEdit={isAdmin}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
             />

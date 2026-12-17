@@ -30,6 +30,7 @@ function BarangTable({
     onPageChange,
     sort,
     onSort,
+    canEdit,
     onEdit,
     onDelete
 }) {
@@ -92,14 +93,14 @@ function BarangTable({
                                     <th>Kategori</th>
                                     <SortHeader sort={sort} onSort={onSort} column="harga" label="Harga" />
                                     <SortHeader sort={sort} onSort={onSort} column="stok" label="Stok" />
-                                    <th>Aksi</th>
+                                    {canEdit && <th>Aksi</th>}
                                 </tr>
                             </thead>
 
                             <tbody>
                                 {data.length === 0 ? (
                                     <tr>
-                                        <td colSpan="8" className="text-center">
+                                        <td colSpan={canEdit ? 8 : 7} className="text-center">
                                             {search || kategoriFilter
                                                 ? 'Barang tidak ditemukan'
                                                 : 'Belum ada data barang'}
@@ -130,21 +131,23 @@ function BarangTable({
                                             </td>
                                             <td>{formatRupiah(item.harga)}</td>
                                             <td>{item.stok}</td>
-                                            <td>
-                                                <button
-                                                    className="btn btn-warning btn-sm me-2"
-                                                    onClick={() => onEdit(item)}
-                                                >
-                                                    Edit
-                                                </button>
+                                            {canEdit && (
+                                                <td>
+                                                    <button
+                                                        className="btn btn-warning btn-sm me-2"
+                                                        onClick={() => onEdit(item)}
+                                                    >
+                                                        Edit
+                                                    </button>
 
-                                                <button
-                                                    className="btn btn-danger btn-sm"
-                                                    onClick={() => onDelete(item)}
-                                                >
-                                                    Hapus
-                                                </button>
-                                            </td>
+                                                    <button
+                                                        className="btn btn-danger btn-sm"
+                                                        onClick={() => onDelete(item)}
+                                                    >
+                                                        Hapus
+                                                    </button>
+                                                </td>
+                                            )}
                                         </tr>
                                     ))
                                 )}

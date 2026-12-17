@@ -88,7 +88,10 @@ export function AuthProvider({ children }) {
                 loading,
                 login,
                 logout,
-                isAuthenticated: !!user
+                isAuthenticated: !!user,
+                // Admin boleh mengubah data, staf hanya melihat.
+                // Ini hanya untuk tampilan; API tetap memeriksa role sendiri.
+                isAdmin: user?.role === 'admin'
             }}
         >
             {children}

@@ -50,6 +50,9 @@ function Layout() {
                     <div className="d-flex align-items-center gap-3">
                         <span className="text-white">
                             {user?.name}
+                            <span className="badge bg-light text-primary ms-2 text-capitalize">
+                                {user?.role}
+                            </span>
                         </span>
                         <button
                             className="btn btn-light btn-sm"

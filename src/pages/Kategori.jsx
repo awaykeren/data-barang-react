@@ -8,11 +8,13 @@ import {
 } from '../services/kategoriService';
 
 import { useToast } from '../contexts/ToastContext';
+import { useAuth } from '../contexts/AuthContext';
 import { getErrorMessage } from '../utils/errorMessage';
 
 function Kategori() {
 
     const toast = useToast();
+    const { isAdmin } = useAuth();
 
     const [data, setData] = useState([]);
     const [nama, setNama] = useState('');
@@ -98,31 +100,32 @@ function Kategori() {
 
             <div className="row g-4">
 
-                {/* Form kategori */}
-                <div className="col-md-4">
-                    <div className="card shadow-sm">
-                        <div className="card-header bg-primary text-white">
-                            <h5 className="mb-0">
-                                {editId ? 'Edit Kategori' : 'Tambah Kategori'}
-                            </h5>
-                        </div>
-                        <div className="card-body">
-                            <form onSubmit={handleSubmit} noValidate>
-                                <div className="mb-3">
-                                    <label className="form-label" htmlFor="nama">
-                                        Nama Kategori
-                                    </label>
-                                    <input
-                                        id="nama"
-                                        className={`form-control ${error ? 'is-invalid' : ''}`}
-                                        value={nama}
-                                        onChange={(e) => {
-                                            setNama(e.target.value);
-                                            setError('');
-                                        }}
-                                    />
-                                    {error && (
-                                        <div className="invalid-feedback">{error}</div>
+                {/* Form kategori, hanya untuk admin */}
+                {isAdmin && (
+                    <div className="col-md-4">
+                        <div className="card shadow-sm">
+                            <div className="card-header bg-primary text-white">
+                                <h5 className="mb-0">
+                                    {editId ? 'Edit Kategori' : 'Tambah Kategori'}
+                                </h5>
+                            </div>
+                            <div className="card-body">
+                                <form onSubmit={handleSubmit} noValidate>
+                                    <div className="mb-3">
+                                        <label className="form-label" htmlFor="nama">
+                                            Nama Kategori
+                                        </label>
+                                        <input
+                                            id="nama"
+                                            className={`form-control ${error ? 'is-invalid' : ''}`}
+                                            value={nama}
+                                            onChange={(e) => {
+                                                setNama(e.target.value);
+                                                setError('');
+                                            }}
+                                        />
+                                        {error && (
+                                            <div className="invalid-feedback">{error}</div>
                                     )}
                                 </div>
 
@@ -148,8 +151,10 @@ function Kategori() {
                     </div>
                 </div>
 
+                )}
+
                 {/* Tabel kategori */}
-                <div className="col-md-8">
+                <div className={isAdmin ? 'col-md-8' : 'col-12'}>
                     <div className="card shadow-sm">
                         <div className="card-body">
                             {loading ? (
@@ -162,13 +167,13 @@ function Kategori() {
                                         <tr>
                                             <th>Nama Kategori</th>
                                             <th className="text-end">Jumlah Barang</th>
-                                            <th style={{ width: '150px' }}>Aksi</th>
+                                            {isAdmin && <th style={{ width: '150px' }}>Aksi</th>}
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {data.length === 0 ? (
                                             <tr>
-                                                <td colSpan="3" className="text-center">
+                                                <td colSpan={isAdmin ? 3 : 2} className="text-center">
                                                     Belum ada kategori
                                                 </td>
                                             </tr>
@@ -176,20 +181,22 @@ function Kategori() {
                                             <tr key={item.id}>
                                                 <td>{item.nama}</td>
                                                 <td className="text-end">{item.barang_count}</td>
-                                                <td>
-                                                    <button
-                                                        className="btn btn-warning btn-sm me-2"
-                                                        onClick={() => handleEdit(item)}
-                                                    >
-                                                        Edit
-                                                    </button>
-                                                    <button
-                                                        className="btn btn-danger btn-sm"
-                                                        onClick={() => handleDelete(item)}
-                                                    >
-                                                        Hapus
-                                                    </button>
-                                                </td>
+                                                {isAdmin && (
+                                                    <td>
+                                                        <button
+                                                            className="btn btn-warning btn-sm me-2"
+                                                            onClick={() => handleEdit(item)}
+                                                        >
+                                                            Edit
+                                                        </button>
+                                                        <button
+                                                            className="btn btn-danger btn-sm"
+                                                            onClick={() => handleDelete(item)}
+                                                        >
+                                                            Hapus
+                                                        </button>
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))}
                                     </tbody>
