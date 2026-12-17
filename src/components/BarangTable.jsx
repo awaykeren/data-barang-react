@@ -23,6 +23,9 @@ function BarangTable({
     loading,
     search,
     onSearch,
+    kategori,
+    kategoriFilter,
+    onKategoriFilter,
     meta,
     onPageChange,
     sort,
@@ -45,14 +48,30 @@ function BarangTable({
                 justify-content-between align-items-center">
                 <h5 className="mb-0">Daftar Barang</h5>
 
-                <input
-                    type="search"
-                    className="form-control"
-                    style={{ maxWidth: '280px' }}
-                    placeholder="Cari kode atau nama barang..."
-                    value={search}
-                    onChange={(e) => onSearch(e.target.value)}
-                />
+                <div className="d-flex flex-wrap gap-2">
+                    <select
+                        className="form-select"
+                        style={{ width: 'auto' }}
+                        value={kategoriFilter}
+                        onChange={(e) => onKategoriFilter(e.target.value)}
+                    >
+                        <option value="">Semua kategori</option>
+                        {kategori.map((k) => (
+                            <option key={k.id} value={k.id}>
+                                {k.nama}
+                            </option>
+                        ))}
+                    </select>
+
+                    <input
+                        type="search"
+                        className="form-control"
+                        style={{ maxWidth: '280px' }}
+                        placeholder="Cari kode atau nama barang..."
+                        value={search}
+                        onChange={(e) => onSearch(e.target.value)}
+                    />
+                </div>
             </div>
 
             <div className="card-body">
@@ -69,6 +88,7 @@ function BarangTable({
                                     <th>No</th>
                                     <SortHeader sort={sort} onSort={onSort} column="kode" label="Kode" />
                                     <SortHeader sort={sort} onSort={onSort} column="nama" label="Nama Barang" />
+                                    <th>Kategori</th>
                                     <SortHeader sort={sort} onSort={onSort} column="harga" label="Harga" />
                                     <SortHeader sort={sort} onSort={onSort} column="stok" label="Stok" />
                                     <th>Aksi</th>
@@ -78,8 +98,8 @@ function BarangTable({
                             <tbody>
                                 {data.length === 0 ? (
                                     <tr>
-                                        <td colSpan="6" className="text-center">
-                                            {search
+                                        <td colSpan="7" className="text-center">
+                                            {search || kategoriFilter
                                                 ? 'Barang tidak ditemukan'
                                                 : 'Belum ada data barang'}
                                         </td>
@@ -90,6 +110,11 @@ function BarangTable({
                                             <td>{(meta?.from ?? 1) + index}</td>
                                             <td>{item.kode}</td>
                                             <td>{item.nama}</td>
+                                            <td>
+                                                {item.kategori?.nama ?? (
+                                                    <span className="text-muted">-</span>
+                                                )}
+                                            </td>
                                             <td>{formatRupiah(item.harga)}</td>
                                             <td>{item.stok}</td>
                                             <td>

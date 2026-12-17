@@ -1,10 +1,19 @@
-import { useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import Barang from './Barang';
 
-function Dashboard() {
+// Menu di navbar. NavLink otomatis memberi class "active"
+// pada menu halaman yang sedang dibuka.
+const MENU = [
+    { to: '/', label: 'Barang', end: true },
+    { to: '/kategori', label: 'Kategori' }
+];
+
+// Kerangka halaman setelah login: navbar di atas, isi halaman di <Outlet />
+function Layout() {
+
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+
     const handleLogout = async () => {
         if (!window.confirm('Yakin ingin logout?')) {
             return;
@@ -19,10 +28,25 @@ function Dashboard() {
     return (
         <>
             <nav className="navbar navbar-dark bg-primary">
-                <div className="container">
+                <div className="container flex-wrap gap-2">
                     <span className="navbar-brand">
                         Aplikasi Data Barang
                     </span>
+
+                    <ul className="navbar-nav flex-row gap-3 me-auto">
+                        {MENU.map((item) => (
+                            <li className="nav-item" key={item.to}>
+                                <NavLink
+                                    to={item.to}
+                                    end={item.end}
+                                    className="nav-link"
+                                >
+                                    {item.label}
+                                </NavLink>
+                            </li>
+                        ))}
+                    </ul>
+
                     <div className="d-flex align-items-center gap-3">
                         <span className="text-white">
                             {user?.name}
@@ -36,9 +60,10 @@ function Dashboard() {
                     </div>
                 </div>
             </nav>
-            <Barang />
+
+            <Outlet />
         </>
     );
 }
 
-export default Dashboard;
+export default Layout;

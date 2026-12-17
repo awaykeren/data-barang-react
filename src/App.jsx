@@ -7,32 +7,31 @@ import {
 
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
 import ProtectedRoute from './components/ProtectedRoute';
+import Layout from './components/Layout';
+import Login from './pages/Login';
+import Barang from './pages/Barang';
+import Kategori from './pages/Kategori';
 
 function App() {
     return (
         <AuthProvider>
             <ToastProvider>
-            <BrowserRouter>
-                <Routes>
-                    <Route
-                        path="/login"
-                        element={<Login />}
-                    />
-                    <Route element={<ProtectedRoute />}>
-                        <Route
-                            path="/"
-                            element={<Dashboard />}
-                        />
-                    </Route>
-                    <Route
-                        path="*"
-                        element={<Navigate to="/" replace />}
-                    />
-                </Routes>
-            </BrowserRouter>
+                <BrowserRouter>
+                    <Routes>
+                        <Route path="/login" element={<Login />} />
+
+                        {/* Halaman yang butuh login, semuanya memakai Layout */}
+                        <Route element={<ProtectedRoute />}>
+                            <Route element={<Layout />}>
+                                <Route path="/" element={<Barang />} />
+                                <Route path="/kategori" element={<Kategori />} />
+                            </Route>
+                        </Route>
+
+                        <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                </BrowserRouter>
             </ToastProvider>
         </AuthProvider>
     );

@@ -6,6 +6,7 @@ import {
     updateBarang,
     hapusBarang
 } from '../services/barangService';
+import { getKategori } from '../services/kategoriService';
 
 import BarangTable from '../components/BarangTable';
 import BarangForm from '../components/BarangForm';
@@ -13,6 +14,7 @@ import { useToast } from '../contexts/ToastContext';
 import { getErrorMessage } from '../utils/errorMessage';
 
 const FORM_KOSONG = {
+    kategori_id: '',
     kode: '',
     nama: '',
     harga: '',
@@ -51,6 +53,10 @@ function Barang() {
     const [page, setPage] = useState(1);
     const [meta, setMeta] = useState(null);
 
+    // Daftar kategori (untuk dropdown) dan filter kategori yang dipilih
+    const [kategori, setKategori] = useState([]);
+    const [kategoriFilter, setKategoriFilter] = useState('');
+
     // State urutan kolom
     // Bawaan: barang terbaru di atas
     const [sort, setSort] = useState({
@@ -69,7 +75,9 @@ function Barang() {
                 search: keyword,
                 page,
                 sort: sort.column,
-                dir: sort.dir
+                dir: sort.dir,
+                // undefined = parameter tidak dikirim ke API
+                kategori_id: kategoriFilter || undefined
             });
 
             const { data: items, meta: info } = response.data;
@@ -95,7 +103,7 @@ function Barang() {
             setLoading(false);
 
         }
-    }, [keyword, page, sort, toast]);
+    }, [keyword, page, sort, kategoriFilter, toast]);
 
     // Debounce: tunggu 400 ms setelah berhenti mengetik,
     // baru kata kunci dikirim. Supaya API tidak dipanggil tiap huruf.
@@ -108,6 +116,13 @@ function Barang() {
 
         return () => clearTimeout(timer);
     }, [search]);
+
+    // Daftar kategori cukup diambil sekali saat halaman dibuka
+    useEffect(() => {
+        getKategori()
+            .then((response) => setKategori(response.data.data))
+            .catch(() => toast.error('Gagal mengambil daftar kategori'));
+    }, [toast]);
 
     // Dipanggil saat halaman dibuka dan saat parameter berubah
     useEffect(() => {
@@ -125,6 +140,12 @@ function Barang() {
                 : 'asc'
         }));
 
+        setPage(1);
+    };
+
+    // Ganti filter kategori: kembali ke halaman 1
+    const handleKategoriFilter = (value) => {
+        setKategoriFilter(value);
         setPage(1);
     };
 
@@ -161,6 +182,8 @@ function Barang() {
 
         const payload = {
             ...form,
+            // '' (tanpa kategori) dikirim sebagai null
+            kategori_id: form.kategori_id ? Number(form.kategori_id) : null,
             harga: Number(form.harga),
             stok: Number(form.stok)
         };
@@ -202,6 +225,7 @@ function Barang() {
         setErrors({});
 
         setForm({
+            kategori_id: item.kategori_id ?? '',
             kode: item.kode,
             nama: item.nama,
             harga: item.harga,
@@ -255,6 +279,7 @@ function Barang() {
             <BarangForm
                 form={form}
                 errors={errors}
+                kategori={kategori}
                 onChange={handleChange}
                 onSubmit={handleSubmit}
                 isEdit={editId !== null}
@@ -268,6 +293,9 @@ function Barang() {
                 loading={loading}
                 search={search}
                 onSearch={setSearch}
+                kategori={kategori}
+                kategoriFilter={kategoriFilter}
+                onKategoriFilter={handleKategoriFilter}
                 meta={meta}
                 onPageChange={setPage}
                 sort={sort}

@@ -1,7 +1,7 @@
 import api from './api';
 
 // Mengambil data barang
-// params: { search, page, per_page, sort, dir }
+// params: { search, page, per_page, sort, dir, kategori_id }
 export const getBarang = (params = {}) => {
     return api.get('/barang', { params });
 };
