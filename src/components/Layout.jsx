@@ -4,7 +4,8 @@ import { useAuth } from '../contexts/AuthContext';
 // Menu di navbar. NavLink otomatis memberi class "active"
 // pada menu halaman yang sedang dibuka.
 const MENU = [
-    { to: '/', label: 'Barang', end: true },
+    { to: '/', label: 'Dashboard', end: true },
+    { to: '/barang', label: 'Barang' },
     { to: '/kategori', label: 'Kategori' },
     { to: '/transaksi', label: 'Transaksi' }
 ];
