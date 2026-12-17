@@ -1,5 +1,16 @@
 
-function BarangTable({ data, loading, search, onSearch, onEdit, onDelete }) {
+import Pagination from './Pagination';
+
+function BarangTable({
+    data,
+    loading,
+    search,
+    onSearch,
+    meta,
+    onPageChange,
+    onEdit,
+    onDelete
+}) {
 
     const formatRupiah = (harga) => {
         return new Intl.NumberFormat('id-ID', {
@@ -57,7 +68,7 @@ function BarangTable({ data, loading, search, onSearch, onEdit, onDelete }) {
                                 ) : (
                                     data.map((item, index) => (
                                         <tr key={item.id}>
-                                            <td>{index + 1}</td>
+                                            <td>{(meta?.from ?? 1) + index}</td>
                                             <td>{item.kode}</td>
                                             <td>{item.nama}</td>
                                             <td>{formatRupiah(item.harga)}</td>
@@ -84,6 +95,11 @@ function BarangTable({ data, loading, search, onSearch, onEdit, onDelete }) {
                         </table>
                     </div>
                 )}
+
+                <Pagination
+                    meta={meta}
+                    onPageChange={onPageChange}
+                />
             </div>
         </div>
     );

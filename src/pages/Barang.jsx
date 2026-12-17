@@ -41,6 +41,11 @@ function Barang() {
     const [search, setSearch] = useState('');
     const [keyword, setKeyword] = useState('');
 
+    // State pagination
+    // meta: info halaman dari API (current_page, last_page, total, ...)
+    const [page, setPage] = useState(1);
+    const [meta, setMeta] = useState(null);
+
     // Mengambil data dari API
     // useCallback: fungsi dibuat ulang hanya saat parameter pencarian berubah
     const loadBarang = useCallback(async () => {
@@ -49,9 +54,22 @@ function Barang() {
         setError('');
 
         try {
-            const response = await getBarang({ search: keyword });
+            const response = await getBarang({
+                search: keyword,
+                page
+            });
 
-            setData(response.data.data);
+            const { data: items, meta: info } = response.data;
+
+            // Halaman kosong karena datanya habis (misalnya baru dihapus):
+            // mundur ke halaman terakhir yang masih ada isinya.
+            if (items.length === 0 && page > 1 && info.last_page < page) {
+                setPage(info.last_page);
+                return;
+            }
+
+            setData(items);
+            setMeta(info);
 
         } catch (err) {
 
@@ -65,13 +83,15 @@ function Barang() {
             setLoading(false);
 
         }
-    }, [keyword]);
+    }, [keyword, page]);
 
     // Debounce: tunggu 400 ms setelah berhenti mengetik,
     // baru kata kunci dikirim. Supaya API tidak dipanggil tiap huruf.
     useEffect(() => {
         const timer = setTimeout(() => {
             setKeyword(search.trim());
+            // Kata kunci baru: kembali ke halaman 1
+            setPage(1);
         }, 400);
 
         return () => clearTimeout(timer);
@@ -255,6 +275,8 @@ function Barang() {
                 loading={loading}
                 search={search}
                 onSearch={setSearch}
+                meta={meta}
+                onPageChange={setPage}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
             />
