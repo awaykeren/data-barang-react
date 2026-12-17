@@ -46,6 +46,13 @@ function Barang() {
     const [page, setPage] = useState(1);
     const [meta, setMeta] = useState(null);
 
+    // State urutan kolom
+    // Bawaan: barang terbaru di atas
+    const [sort, setSort] = useState({
+        column: 'created_at',
+        dir: 'desc'
+    });
+
     // Mengambil data dari API
     // useCallback: fungsi dibuat ulang hanya saat parameter pencarian berubah
     const loadBarang = useCallback(async () => {
@@ -56,7 +63,9 @@ function Barang() {
         try {
             const response = await getBarang({
                 search: keyword,
-                page
+                page,
+                sort: sort.column,
+                dir: sort.dir
             });
 
             const { data: items, meta: info } = response.data;
@@ -83,7 +92,7 @@ function Barang() {
             setLoading(false);
 
         }
-    }, [keyword, page]);
+    }, [keyword, page, sort]);
 
     // Debounce: tunggu 400 ms setelah berhenti mengetik,
     // baru kata kunci dikirim. Supaya API tidak dipanggil tiap huruf.
@@ -111,6 +120,20 @@ function Barang() {
             ...form,
             [name]: value
         });
+    };
+
+    // Klik judul kolom:
+    // kolom yang sama -> balik arah urutan, kolom lain -> mulai dari asc
+    const handleSort = (column) => {
+
+        setSort((prev) => ({
+            column,
+            dir: prev.column === column && prev.dir === 'asc'
+                ? 'desc'
+                : 'asc'
+        }));
+
+        setPage(1);
     };
 
     // Reset form
@@ -277,6 +300,8 @@ function Barang() {
                 onSearch={setSearch}
                 meta={meta}
                 onPageChange={setPage}
+                sort={sort}
+                onSort={handleSort}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
             />

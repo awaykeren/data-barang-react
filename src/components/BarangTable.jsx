@@ -1,6 +1,23 @@
 
 import Pagination from './Pagination';
 
+// Judul kolom yang bisa diklik untuk mengurutkan
+function SortHeader({ column, label, sort, onSort }) {
+    const active = sort?.column === column;
+    const arrow = active ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '';
+
+    return (
+        <th
+            role="button"
+            className="user-select-none text-nowrap"
+            title="Klik untuk mengurutkan"
+            onClick={() => onSort(column)}
+        >
+            {label}{arrow}
+        </th>
+    );
+}
+
 function BarangTable({
     data,
     loading,
@@ -8,6 +25,8 @@ function BarangTable({
     onSearch,
     meta,
     onPageChange,
+    sort,
+    onSort,
     onEdit,
     onDelete
 }) {
@@ -48,10 +67,10 @@ function BarangTable({
                             <thead className="table-primary">
                                 <tr>
                                     <th>No</th>
-                                    <th>Kode</th>
-                                    <th>Nama Barang</th>
-                                    <th>Harga</th>
-                                    <th>Stok</th>
+                                    <SortHeader sort={sort} onSort={onSort} column="kode" label="Kode" />
+                                    <SortHeader sort={sort} onSort={onSort} column="nama" label="Nama Barang" />
+                                    <SortHeader sort={sort} onSort={onSort} column="harga" label="Harga" />
+                                    <SortHeader sort={sort} onSort={onSort} column="stok" label="Stok" />
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
