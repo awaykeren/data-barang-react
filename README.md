@@ -1,16 +1,56 @@
-# React + Vite
+# Data Barang React
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Frontend aplikasi **Data Barang**: login dengan JWT, lalu kelola data barang (tambah, lihat, edit, hapus) dari satu halaman dashboard.
 
-Currently, two official plugins are available:
+Dibuat dengan React 19, Vite, React Router, Axios, dan Bootstrap 5.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Fitur
 
-## React Compiler
+- Login dan logout dengan token JWT (disimpan di `sessionStorage`)
+- Halaman dashboard yang hanya bisa dibuka setelah login
+- CRUD barang: kode, nama, harga (format Rupiah), dan stok
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Kebutuhan
 
-## Expanding the Oxlint configuration
+- Node.js 20 atau lebih baru
+- Backend REST API yang berjalan di `http://localhost:8000/api`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Alamat backend diatur di [src/services/api.js](src/services/api.js).
+
+### Endpoint yang dipakai
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| POST | `/auth/login` | Login, mengembalikan `access_token` dan `user` |
+| GET | `/auth/me` | Data pengguna yang sedang login |
+| POST | `/auth/logout` | Logout |
+| GET | `/barang` | Daftar barang |
+| GET | `/barang/{id}` | Detail barang |
+| POST | `/barang` | Tambah barang |
+| PUT | `/barang/{id}` | Ubah barang |
+| DELETE | `/barang/{id}` | Hapus barang |
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev
+```
+
+Buka alamat yang muncul di terminal (biasanya `http://localhost:5173`). Pastikan backend sudah jalan lebih dulu.
+
+## Struktur folder
+
+```
+src/
+├── components/   BarangForm, BarangTable, ProtectedRoute
+├── contexts/     AuthContext (status login)
+├── pages/        Login, Dashboard, Barang
+└── services/     api (Axios + token), authService, barangService
+```
+
+## Perintah lain
+
+- `npm run build`: build untuk produksi ke folder `dist`
+- `npm run preview`: menjalankan hasil build
+- `npm run lint`: cek kode dengan Oxlint
