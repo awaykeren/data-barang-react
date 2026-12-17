@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -10,7 +10,18 @@ function Login() {
         password: ''
     });
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+
+    // Pesan dari api.js kalau sesi habis dan token tidak bisa diperbarui
+    const [error, setError] = useState(() => (
+        sessionStorage.getItem('session_expired')
+            ? 'Sesi Anda sudah berakhir, silakan login lagi.'
+            : ''
+    ));
+
+    // Penanda cukup ditampilkan sekali
+    useEffect(() => {
+        sessionStorage.removeItem('session_expired');
+    }, []);
     const handleChange = (e) => {
         setForm({
             ...form,

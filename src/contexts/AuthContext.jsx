@@ -42,6 +42,19 @@ export function AuthProvider({ children }) {
 
     }, []);
 
+    // Dikirim oleh api.js kalau token tidak bisa diperbarui lagi.
+    // user menjadi null -> ProtectedRoute mengarahkan ke halaman login.
+    useEffect(() => {
+        const handleExpired = () => {
+            setUser(null);
+            sessionStorage.setItem('session_expired', '1');
+        };
+
+        window.addEventListener('auth:expired', handleExpired);
+
+        return () => window.removeEventListener('auth:expired', handleExpired);
+    }, []);
+
     // Proses login
     const login = async (credentials) => {
 
